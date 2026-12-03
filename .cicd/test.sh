@@ -65,6 +65,23 @@ function check_creates_template() {
   rm -fr ../weaviate/out.yml
 }
 
+function check_template_fails() {
+  local helm_settings=$1
+  local expected_error=$2
+
+  echo "$COUNTER: Test if rendering fails with '$expected_error' using: '$helm_settings' settings"
+  let COUNTER=COUNTER+1
+  local output
+  if output=$(helm template $helm_settings weaviate . 2>&1); then
+    echo "error: rendering succeeded"
+    exit 1
+  fi
+  if [[ $output != *$expected_error* ]]; then
+    echo "error: '$expected_error' was not found in: $output"
+    exit 1
+  fi
+}
+
 # For each module of a provider: enable it with the value "real", leave "stale" on the
 # disabled others, and check that the rendered Secret holds only the real value.
 function check_secret_from_enabled_module() {
@@ -543,14 +560,21 @@ function check_aws_secret_from_enabled_source() {
   check_no_setting "--set namespaces.enabled=false" "name: NAMESPACES_ENABLED"
   check_no_setting "--set namespaces.enabled=false" "name: DISABLE_GRAPHQL"
   check_no_setting "--set namespaces.enabled=false" "name: REPLICATION_MAXIMUM_FACTOR"
-  # Namespaces enabled: flag emits all required envs. The server fatals on startup unless
-  # REPLICATION_MAXIMUM_FACTOR=1 when NAMESPACES_ENABLED=true, so the chart pins it to "1".
+  # Namespaces enabled: flag emits all required envs. Weaviate v1.41.0 and older refuse to start
+  # unless REPLICATION_MAXIMUM_FACTOR=1 when NAMESPACES_ENABLED=true, so the chart defaults it to "1".
   check_setting_has_value "--set namespaces.enabled=true" "name: NAMESPACES_ENABLED" "value: \"true\""
   check_setting_has_value "--set namespaces.enabled=true" "name: DISABLE_GRAPHQL" "value: \"true\""
   check_setting_has_value "--set namespaces.enabled=true" "name: REPLICATION_MAXIMUM_FACTOR" "value: \"1\""
-  # The pinned REPLICATION_MAXIMUM_FACTOR=1 is rendered after the generic env loop, so it overrides
-  # any user-supplied env.REPLICATION_MAXIMUM_FACTOR (Kubernetes keeps the last duplicate env entry).
-  check_setting_has_value "--set namespaces.enabled=true --set env.REPLICATION_MAXIMUM_FACTOR=3" "name: REPLICATION_MAXIMUM_FACTOR" "value: \"1\""
+  check_setting_has_value "--set namespaces.enabled=true --set namespaces.replicationMaximumFactor=3" "name: REPLICATION_MAXIMUM_FACTOR" "value: \"3\""
+  # namespaces.replicationMaximumFactor has no effect while namespaces are disabled.
+  check_no_setting "--set namespaces.replicationMaximumFactor=3" "name: REPLICATION_MAXIMUM_FACTOR"
+  check_template_fails "--set namespaces.enabled=true --set namespaces.replicationMaximumFactor=0" "namespaces.replicationMaximumFactor must be an integer of 1 or more"
+  check_template_fails "--set namespaces.enabled=true --set namespaces.replicationMaximumFactor=abc" "namespaces.replicationMaximumFactor must be an integer of 1 or more"
+  # With namespaces enabled the chart renders REPLICATION_MAXIMUM_FACTOR itself, so the same
+  # variable under env would be rendered twice.
+  check_template_fails "--set namespaces.enabled=true --set env.REPLICATION_MAXIMUM_FACTOR=3" "set namespaces.replicationMaximumFactor instead of env.REPLICATION_MAXIMUM_FACTOR"
+  # Without namespaces env.REPLICATION_MAXIMUM_FACTOR keeps working.
+  check_setting_has_value "--set env.REPLICATION_MAXIMUM_FACTOR=3" "name: REPLICATION_MAXIMUM_FACTOR" "value: \"3\""
   # Namespaces enabled end-to-end: flag + apikey + RBAC (configured via the chart's
   # authentication/authorization values) must render cleanly together.
   _settingNamespacesFull="--set namespaces.enabled=true --set authentication.apikey.enabled=true --set authentication.apikey.allowed_keys[0]=admin-key --set authentication.apikey.users[0]=admin --set authorization.rbac.enabled=true --set authorization.rbac.root_users[0]=admin"

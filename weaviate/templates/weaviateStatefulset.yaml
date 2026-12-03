@@ -528,12 +528,19 @@ spec:
             {{- end }}
           {{- end }}
           {{- if index .Values "namespaces" "enabled" }}
+          {{- $maxFactor := toString (index .Values "namespaces" "replicationMaximumFactor") }}
+          {{- if not (regexMatch "^[1-9][0-9]*$" $maxFactor) }}
+          {{- fail (printf "namespaces.replicationMaximumFactor must be an integer of 1 or more, got %q" $maxFactor) }}
+          {{- end }}
+          {{- if hasKey .Values.env "REPLICATION_MAXIMUM_FACTOR" }}
+          {{- fail "namespaces.enabled is true: set namespaces.replicationMaximumFactor instead of env.REPLICATION_MAXIMUM_FACTOR" }}
+          {{- end }}
           - name: NAMESPACES_ENABLED
             value: "true"
           - name: DISABLE_GRAPHQL
             value: "true"
           - name: REPLICATION_MAXIMUM_FACTOR
-            value: "1"
+            value: {{ $maxFactor | quote }}
           {{- end }}
           - name: CLUSTER_JOIN
             value: {{ .Values.service.name }}-headless.{{ .Release.Namespace }}.svc.{{ .Values.clusterDomain }}
