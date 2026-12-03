@@ -302,6 +302,11 @@ debug: false
 # Enable namespaces support in the weaviate cluster. Once enabled, the cluster can't be migrated to a non-namespaced cluster and vice versa.
 namespaces:
   enabled: false
+  # Sets REPLICATION_MAXIMUM_FACTOR while namespaces are enabled. It caps the replication
+  # factor of a collection and is the number of home nodes a namespace gets when it is
+  # created without home_nodes. Weaviate v1.41.0 and older refuse to start with namespaces
+  # enabled unless it is 1.
+  replicationMaximumFactor: 1
 
 # Insert any custom environment variables or envSecrets by putting the exact name
 # and desired value into the settings below. Any env name passed will be automatically
