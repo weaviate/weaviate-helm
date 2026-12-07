@@ -1847,8 +1847,8 @@ modules:
     enabled: false
 
     # Set your DigitalOcean API Key to be passed to Weaviate pod as
-    # an environment variable. It shares the weaviate-digitalocean secret
-    # with text2vec-digitalocean, so set the same key on both modules.
+    # an environment variable. All enabled DigitalOcean modules share the
+    # weaviate-digitalocean secret, so they must use the same key.
     apiKey: ''
 
   # The img2vec-neural module uses neural networks, to generate
@@ -2013,6 +2013,19 @@ modules:
 
     # Set your OpenAI API Key to be passed to Weaviate pod as
     # an environment variable. All enabled OpenAI modules must use the same key.
+    apiKey: ''
+
+  # The reranker-digitalocean module uses the DigitalOcean Gradient AI
+  # serverless inference API to rerank the initial search results.
+  # More information about DigitalOcean Gradient AI can be found here:
+  # https://docs.digitalocean.com/products/gradient-ai-platform/
+  reranker-digitalocean:
+
+    # enable if you want to use DigitalOcean reranker module
+    enabled: false
+
+    # Set your DigitalOcean API Key to be passed to Weaviate pod as
+    # an environment variable. All enabled DigitalOcean modules must use the same key.
     apiKey: ''
 
   # The reranker-transformers module uses Cross-Encoders for

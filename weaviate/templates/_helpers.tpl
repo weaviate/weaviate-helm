@@ -191,6 +191,9 @@
   {{- if (index .Values "modules" "reranker-openai" "enabled") -}}
     {{ $modules = append $modules "reranker-openai" }}
   {{- end -}}
+  {{- if (index .Values "modules" "reranker-digitalocean" "enabled") -}}
+    {{ $modules = append $modules "reranker-digitalocean" }}
+  {{- end -}}
   {{- if (index .Values "offload" "s3" "enabled") -}}
     {{ $modules = append $modules "offload-s3" }}
   {{- end -}}
