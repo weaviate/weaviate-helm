@@ -220,18 +220,49 @@
 
 
 {{/*
-Return Image pull secret Names
+Return a container image reference: <registry>/<repo>:<tag>.
+When global.imageRegistry is set, it replaces the registry of the image, the
+same way Bitnami's common.images.image helper treats it. The registry part is
+left out when it ends up empty.
 Usage:
-{{- include "image.pullSecrets" (dict "pullSecrets" path_to_image_pullSecrets) | nindent 6 }}
+{{ include "weaviate.image" (dict "image" path_to_image_settings "global" $.Values.global) }}
+where path_to_image_settings holds the registry, repo and tag keys.
+*/}}
+{{- define "weaviate.image" -}}
+  {{- $registry := .image.registry -}}
+  {{- $global := .global | default dict -}}
+  {{- if $global.imageRegistry -}}
+    {{- $registry = $global.imageRegistry -}}
+  {{- end -}}
+  {{- if $registry -}}
+    {{- printf "%s/%s:%s" (trimSuffix "/" (toString $registry)) .image.repo (toString .image.tag) -}}
+  {{- else -}}
+    {{- printf "%s:%s" .image.repo (toString .image.tag) -}}
+  {{- end -}}
+{{- end -}}
+
+
+{{/*
+Return Image pull secret Names
+global.imagePullSecrets come first, then the given pullSecrets. Entries can be
+secret names or maps with a name key. Duplicates are rendered once.
+Usage:
+{{- include "image.pullSecrets" (dict "pullSecrets" path_to_image_pullSecrets "global" $.Values.global) | nindent 6 }}
 */}}
 {{- define "image.pullSecrets" -}}
   {{- $pullSecrets := list -}}
+  {{- $global := .global | default dict -}}
 
-  {{- if .pullSecrets -}}
-    {{- range .pullSecrets -}}
+  {{- range (concat ($global.imagePullSecrets | default list) (.pullSecrets | default list)) -}}
+    {{- if kindIs "map" . -}}
+      {{- if .name -}}
+        {{- $pullSecrets = append $pullSecrets .name -}}
+      {{- end -}}
+    {{- else if . -}}
       {{- $pullSecrets = append $pullSecrets . -}}
     {{- end -}}
   {{- end -}}
+  {{- $pullSecrets = uniq $pullSecrets -}}
 
   {{- if (not (empty $pullSecrets)) -}}
 imagePullSecrets:

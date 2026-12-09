@@ -1,5 +1,21 @@
+# Settings shared with the parent chart when Weaviate is installed as a
+# subchart. Helm passes `global` down to every subchart.
+global:
+  # Registry used for every image of this chart: Weaviate, its init
+  # containers and all module images. When set, it replaces each image's own
+  # `registry` value, as in Bitnami charts. Use it to pull everything from a
+  # private mirror that keeps the upstream repository paths, for example
+  # `my.registry/mirror` gives `my.registry/mirror/semitechnologies/weaviate:<tag>`.
+  # Leave it empty to use each image's `registry`.
+  imageRegistry: ""
+  # Image pull secrets added to every Pod of this chart, before the Pod's own
+  # `image.pullSecrets` or module `imagePullSecrets`. Entries are secret names,
+  # for example `- my-registry-secret`, or maps such as `- name: my-registry-secret`.
+  imagePullSecrets: []
+
 image:
   # registry where weaviate image is stored
+  # (ignored when global.imageRegistry is set)
   registry: cr.weaviate.io
   # Tag of weaviate image to deploy
   # Note: We strongly recommend you overwrite this value in your own values.yaml.
@@ -49,6 +65,7 @@ initContainers:
     enabled: true
     sysctlVmMaxMapCount: 524288
     image:
+      # global.imageRegistry also applies here: the mirror must then serve `alpine`.
       registry: docker.io
       repo: alpine
       tag: latest

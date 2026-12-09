@@ -478,6 +478,24 @@ function check_aws_secret_from_enabled_source() {
   check_string_existence "--set priorityClassName=critical" "priorityClassName: critical"
   check_string_existence "--set globalPriorityClassName=high" "priorityClassName: high"
 
+  # Image references: each image's registry by default, global.imageRegistry replaces it when set.
+  _settingAllImages="--set initContainers.ensureFileOwnershipContainer.enabled=true --set containerSecurityContext.runAsUser=1000 --set containerSecurityContext.fsGroup=1000"
+  check_string_existence "" "image: 'cr.weaviate.io/semitechnologies/weaviate:"
+  check_string_existence "" "image: \"docker.io/alpine:latest\""
+  check_string_existence "--set image.registry=my.own.registry" "image: 'my.own.registry/semitechnologies/weaviate:"
+  check_string_existence "--set initContainers.sysctlInitContainer.image.registry=my.own.registry" "image: \"my.own.registry/alpine:latest\""
+  check_string_existence "--set global.imageRegistry=my.registry/mirror" "image: 'my.registry/mirror/semitechnologies/weaviate:"
+  check_string_existence "--set global.imageRegistry=my.registry/mirror" "image: \"my.registry/mirror/alpine:latest\""
+  check_string_existence "--set global.imageRegistry=my.registry/mirror/" "image: 'my.registry/mirror/semitechnologies/weaviate:"
+  check_no_setting "$_settingAllImages --set global.imageRegistry=my.registry/mirror" "cr.weaviate.io"
+  check_no_setting "$_settingAllImages --set global.imageRegistry=my.registry/mirror" "docker.io"
+  check_no_setting "--set global.imageRegistry=my.registry/mirror --set image.registry=my.own.registry --set initContainers.sysctlInitContainer.image.registry=my.own.registry" "my.own.registry"
+  check_string_existence "--set image.registry=" "image: 'semitechnologies/weaviate:"
+  # Pull secrets: global.imagePullSecrets first, then image.pullSecrets.
+  check_setting_has_value "--set global.imagePullSecrets[0]=global-pull-secret" "imagePullSecrets" "name: global-pull-secret"
+  check_setting_has_value "--set global.imagePullSecrets[0].name=global-pull-secret-map" "imagePullSecrets" "name: global-pull-secret-map"
+  check_setting_has_value "--set global.imagePullSecrets[0]=global-pull-secret --set image.pullSecrets[0]=weaviate-image-pull-secret" "name: global-pull-secret" "name: weaviate-image-pull-secret"
+
   DEPLOYMENT_MODULES=(
     "text2vec-contextionary"
     "text2vec-transformers"
@@ -506,6 +524,11 @@ function check_aws_secret_from_enabled_source() {
   check_string_existence "--set modules.$module.enabled=true --set modules.$module.imagePullPolicy=$no_dots_module" "imagePullPolicy: $no_dots_module"
   check_string_existence "--set modules.$module.enabled=true --set modules.$module.securityContext.thisIsATestFrom$no_dots_module-context=true" "thisIsATestFrom$no_dots_module-context: true"
   check_setting_has_value "--set modules.$module.enabled=true --set modules.$module.imagePullSecrets[0]=$no_dots_module-pullSecrets" "imagePullSecrets" "name: $no_dots_module-pullSecrets"
+  check_setting_has_value "--set modules.$module.enabled=true --set global.imagePullSecrets[0]=global-pull-secret --set modules.$module.imagePullSecrets[0]=$no_dots_module-pullSecrets" "name: global-pull-secret" "name: $no_dots_module-pullSecrets"
+  check_string_existence "--set modules.$module.enabled=true --set modules.$module.registry=$no_dots_module.registry" "image: $no_dots_module.registry/semitechnologies/"
+  check_string_existence "--set modules.$module.enabled=true --set global.imageRegistry=my.registry/mirror" "image: my.registry/mirror/semitechnologies/"
+  check_no_setting "--set modules.$module.enabled=true --set global.imageRegistry=my.registry/mirror --set modules.$module.registry=$no_dots_module.registry" "$no_dots_module.registry"
+  check_no_setting "--set modules.$module.enabled=true --set global.imageRegistry=my.registry/mirror" "cr.weaviate.io"
   check_setting_has_value "--set modules.$module.enabled=true --set modules.$module.strategy.type=$no_dots_module-strategy" "strategy" "type: $no_dots_module-strategy"
   check_string_existence "--set modules.$module.enabled=true --set modules.$module.priorityClassName=$no_dots_module" "priorityClassName: $no_dots_module"
   check_string_existence "--set modules.$module.enabled=true --set globalPriorityClassName=high" "priorityClassName: high"
