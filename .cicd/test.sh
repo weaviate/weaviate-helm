@@ -264,6 +264,9 @@ function check_aws_secret_from_enabled_source() {
   check_modules "--set modules.reranker-openai.enabled=true" "value: reranker-openai"
   check_modules "--set modules.reranker-openai.enabled=true --set modules.reranker-openai.apiKey=apiKey" "value: reranker-openai"
   check_modules "--set modules.text2vec-openai.enabled=true --set modules.reranker-typesafeai.enabled=true --set modules.reranker-openai.enabled=true" "value: text2vec-openai,reranker-typesafeai,reranker-openai"
+  check_modules "--set modules.reranker-digitalocean.enabled=true" "value: reranker-digitalocean"
+  check_modules "--set modules.reranker-digitalocean.enabled=true --set modules.reranker-digitalocean.apiKey=apiKey" "value: reranker-digitalocean"
+  check_modules "--set modules.text2vec-digitalocean.enabled=true --set modules.generative-digitalocean.enabled=true --set modules.reranker-digitalocean.enabled=true" "value: generative-digitalocean,text2vec-digitalocean,reranker-digitalocean"
   check_string_existence "--set modules.generative-xai.enabled=true --set modules.generative-xai.apiKey=apiKey" "name: XAI_APIKEY"
   check_string_existence "--set modules.text2vec-morph.enabled=true --set modules.text2vec-morph.apiKey=apiKey" "name: MORPH_APIKEY"
   check_string_existence "--set modules.text2vec-digitalocean.enabled=true --set modules.text2vec-digitalocean.apiKey=apiKey" "name: DIGITALOCEAN_APIKEY"
@@ -368,6 +371,10 @@ function check_aws_secret_from_enabled_source() {
   check_string_existence "--set modules.reranker-openai.enabled=true --set modules.reranker-openai.apiKey=apiKey" "apiKey: YXBpS2V5"
   check_string_existence "--set modules.reranker-openai.enabled=true --set modules.reranker-openai.apiKey=apiKey --set modules.text2vec-openai.enabled=true --set modules.text2vec-openai.apiKey=apiKey" "name: OPENAI_APIKEY"
   check_no_setting "--set modules.reranker-openai.enabled=true" "OPENAI_APIKEY"
+  check_string_existence "--set modules.reranker-digitalocean.enabled=true --set modules.reranker-digitalocean.apiKey=apiKey" "name: DIGITALOCEAN_APIKEY"
+  check_string_existence "--set modules.reranker-digitalocean.enabled=true --set modules.reranker-digitalocean.apiKey=apiKey" "apiKey: YXBpS2V5"
+  check_string_existence "--set modules.reranker-digitalocean.enabled=true --set modules.reranker-digitalocean.apiKey=apiKey --set modules.text2vec-digitalocean.enabled=true --set modules.text2vec-digitalocean.apiKey=apiKey" "name: DIGITALOCEAN_APIKEY"
+  check_no_setting "--set modules.reranker-digitalocean.enabled=true" "DIGITALOCEAN_APIKEY"
   # The secret takes the key of an enabled module, not a key left on a disabled one.
   check_string_existence "--set modules.qna-openai.apiKey=stale --set modules.text2vec-openai.enabled=true --set modules.text2vec-openai.apiKey=real" "apiKey: cmVhbA=="
   check_no_setting "--set modules.qna-openai.apiKey=stale --set modules.text2vec-openai.enabled=true --set modules.text2vec-openai.apiKey=real" "apiKey: c3RhbGU="
@@ -381,7 +388,7 @@ function check_aws_secret_from_enabled_source() {
   check_secret_from_enabled_module apiKey text2vec-openai qna-openai generative-openai reranker-openai
   check_secret_from_enabled_module apiKey text2vec-mistral generative-mistral
   check_secret_from_enabled_module apiKey text2vec-octoai generative-octoai
-  check_secret_from_enabled_module apiKey text2vec-digitalocean generative-digitalocean
+  check_secret_from_enabled_module apiKey text2vec-digitalocean generative-digitalocean reranker-digitalocean
   check_secret_from_enabled_module token text2vec-databricks generative-databricks
   check_aws_secret_from_enabled_source modules.text2vec-aws modules.multi2vec-aws modules.generative-aws offload.s3 backups.s3
   check_string_existence "--set modules.multi2vec-aws.enabled=true --set modules.multi2vec-aws.envSecrets.AWS_ACCESS_KEY_ID=m2v-secret-name --set modules.multi2vec-aws.envSecrets.AWS_SECRET_ACCESS_KEY=m2v-secret-name" "name: m2v-secret-name"
