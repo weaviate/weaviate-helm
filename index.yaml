@@ -700,6 +700,23 @@ entries:
   weaviate-otel-collector:
   - apiVersion: v2
     appVersion: 0.154.0
+    created: "2026-12-10T10:56:23.134414555Z"
+    description: Pushes aggregate Weaviate metrics to Weaviate Cloud (OSS "Cloud Connect").
+    digest: 9ec29ff6fd1f2ed541443ac84c272ba408775d4181bba617e60d800b4cbce0de
+    home: https://console.weaviate.cloud
+    keywords:
+    - weaviate
+    - opentelemetry
+    - metrics
+    maintainers:
+    - name: Weaviate Cloud
+    name: weaviate-otel-collector
+    type: application
+    urls:
+    - https://weaviate.github.io/weaviate-helm/weaviate-otel-collector-17.9.1.tgz
+    version: 17.9.1
+  - apiVersion: v2
+    appVersion: 0.154.0
     created: "2026-11-23T16:32:56.333889831Z"
     description: Pushes aggregate Weaviate metrics to Weaviate Cloud (OSS "Cloud Connect").
     digest: 99d4251daed7ad6a4c181a98081e24cd505aa815fc47be06ec09bc2b442a7028
@@ -715,4 +732,4 @@ entries:
     urls:
     - https://weaviate.github.io/weaviate-helm/weaviate-otel-collector-17.9.0.tgz
     version: 17.9.0
-generated: "2026-12-10T10:56:19.875534513Z"
+generated: "2026-12-10T10:56:23.133988313Z"
