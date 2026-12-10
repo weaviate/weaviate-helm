@@ -30,11 +30,11 @@ spec:
       {{- else if (index .Values "serviceAccountName") }}
       serviceAccountName: {{ index .Values "serviceAccountName" }}
       {{- end }}
-      {{- include "image.pullSecrets" (dict "pullSecrets" (index $module "imagePullSecrets")) | nindent 6 }}
+      {{- include "image.pullSecrets" (dict "pullSecrets" (index $module "imagePullSecrets") "global" $.Values.global) | nindent 6 }}
       {{- include "pod.priorityClassName" ( dict "global" $.Values.globalPriorityClassName "priorityClassName" (index $module "priorityClassName")) | nindent 6 }}
       containers:
       - name: {{ index $module "fullnameOverride" }}
-        image: {{ index $module "registry" }}/{{ index $module "repo" }}:{{ index $module "tag" }}
+        image: {{ include "weaviate.image" (dict "image" $module "global" $.Values.global) }}
         imagePullPolicy: {{ index $module "imagePullPolicy" }}
         {{- if index $module "envconfig" "use_sentence_transformers_multi_process" }}
         volumeMounts:
@@ -148,11 +148,11 @@ spec:
       {{- else if (index .Values "serviceAccountName") }}
       serviceAccountName: {{ index .Values "serviceAccountName" }}
       {{- end }}
-      {{- include "image.pullSecrets" (dict "pullSecrets" (index $passage "imagePullSecrets")) | nindent 6 }}
+      {{- include "image.pullSecrets" (dict "pullSecrets" (index $passage "imagePullSecrets") "global" $.Values.global) | nindent 6 }}
       {{- include "pod.priorityClassName" ( dict "global" $.Values.globalPriorityClassName "priorityClassName" (index $passage "priorityClassName")) | nindent 6 }}
       containers:
       - name: {{ index $passage "fullnameOverride" }}
-        image: {{ index $passage "registry" }}/{{ index $passage "repo" }}:{{ index $passage "tag" }}
+        image: {{ include "weaviate.image" (dict "image" $passage "global" $.Values.global) }}
         imagePullPolicy: {{ index $passage "imagePullPolicy" }}
         {{- if index $passage "envconfig" "use_sentence_transformers_multi_process" }}
         volumeMounts:
@@ -255,11 +255,11 @@ spec:
       {{- else if (index .Values "serviceAccountName") }}
       serviceAccountName: {{ index .Values "serviceAccountName" }}
       {{- end }}
-      {{- include "image.pullSecrets" (dict "pullSecrets" (index $query "imagePullSecrets")) | nindent 6 }}
+      {{- include "image.pullSecrets" (dict "pullSecrets" (index $query "imagePullSecrets") "global" $.Values.global) | nindent 6 }}
       {{- include "pod.priorityClassName" ( dict "global" $.Values.globalPriorityClassName "priorityClassName" (index $query "priorityClassName")) | nindent 6 }}
       containers:
       - name: {{ index $query "fullnameOverride" }}
-        image: {{ index $query "registry" }}/{{ index $query "repo" }}:{{ index $query "tag" }}
+        image: {{ include "weaviate.image" (dict "image" $query "global" $.Values.global) }}
         imagePullPolicy: {{ index $query "imagePullPolicy" }}
         {{- if index $query "envconfig" "use_sentence_transformers_multi_process" }}
         volumeMounts:

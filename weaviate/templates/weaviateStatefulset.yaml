@@ -37,7 +37,7 @@ spec:
       serviceAccountName: {{ .Values.backups.s3.serviceAccountName }}
       {{- end }}
       terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
-      {{- include "image.pullSecrets" (dict "pullSecrets" $.Values.image.pullSecrets) | nindent 6 }}
+      {{- include "image.pullSecrets" (dict "pullSecrets" $.Values.image.pullSecrets "global" $.Values.global) | nindent 6 }}
       {{- include "pod.priorityClassName" ( dict "global" $.Values.globalPriorityClassName "priorityClassName" .Values.priorityClassName) | nindent 6 }}
       {{- if or (.Values.initContainers.sysctlInitContainer.enabled) (.Values.initContainers.extraInitContainers) }}
       initContainers:
@@ -47,7 +47,7 @@ spec:
         securityContext:
           runAsUser: 0
           privileged: true
-        image: "{{ .image.registry }}/{{ .image.repo }}:{{ .image.tag }}"
+        image: "{{ include "weaviate.image" (dict "image" .image "global" $.Values.global) }}"
         imagePullPolicy: "{{ .image.pullPolicy }}"
         command: ["sysctl", "-w", "vm.max_map_count={{ .sysctlVmMaxMapCount }}", "vm.overcommit_memory=1"]
       {{- end }}
@@ -58,7 +58,7 @@ spec:
         securityContext:
           runAsUser: 0
           privileged: true
-        image: "{{ .Values.image.registry }}/{{ .Values.image.repo }}:{{ .Values.image.tag }}"
+        image: "{{ include "weaviate.image" (dict "image" .Values.image "global" .Values.global) }}"
         imagePullPolicy: "{{ .Values.image.pullPolicy }}"
         command: ["chown", "-R", "{{ .Values.containerSecurityContext.runAsUser }}:{{ .Values.containerSecurityContext.fsGroup }}", "/var/lib/weaviate"]
         volumeMounts:
@@ -72,7 +72,7 @@ spec:
       {{- end }}
       containers:
       - name: weaviate
-        image: '{{ .Values.image.registry }}/{{ .Values.image.repo }}:{{ .Values.image.tag }}'
+        image: '{{ include "weaviate.image" (dict "image" .Values.image "global" .Values.global) }}'
         imagePullPolicy: {{ .Values.image.pullPolicy }}
         {{- with .Values.command }}
         command: {{ toYaml . | nindent 10 }}

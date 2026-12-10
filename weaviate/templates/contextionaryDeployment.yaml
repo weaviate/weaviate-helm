@@ -30,11 +30,11 @@ spec:
       {{- else if (index .Values "serviceAccountName") }}
       serviceAccountName: {{ index .Values "serviceAccountName" }}
       {{- end }}
-      {{- include "image.pullSecrets" (dict "pullSecrets" (index $module "imagePullSecrets")) | nindent 6 }}
+      {{- include "image.pullSecrets" (dict "pullSecrets" (index $module "imagePullSecrets") "global" $.Values.global) | nindent 6 }}
       {{- include "pod.priorityClassName" ( dict "global" $.Values.globalPriorityClassName "priorityClassName" (index $module "priorityClassName")) | nindent 6 }}
       containers:
       - name: {{ index $module "fullnameOverride" }}
-        image: {{ index $module "registry" }}/{{ index $module "repo" }}:{{ index $module "tag" }}
+        image: {{ include "weaviate.image" (dict "image" $module "global" $.Values.global) }}
         imagePullPolicy: {{ index $module "imagePullPolicy" }}
         env:
           - name: OCCURRENCE_WEIGHT_LINEAR_FACTOR
