@@ -2,6 +2,18 @@ apiVersion: v1
 entries:
   weaviate:
   - apiVersion: v2
+    appVersion: 1.41.3
+    created: "2026-12-10T10:56:19.878027352Z"
+    description: A Helm Chart to run Weaviate with all dependencies
+    digest: a479c0c79fcfaa6909c4c486d688bc084fbac4ccc4abd1851366c0aaeb0b2ea2
+    home: https://github.com/weaviate/weaviate
+    icon: https://raw.githubusercontent.com/weaviate/weaviate/19de0956c69b66c5552447e84d016f4fe29d12c9/docs/assets/weaviate-logo.png
+    name: weaviate
+    type: application
+    urls:
+    - https://weaviate.github.io/weaviate-helm/weaviate-17.9.1.tgz
+    version: 17.9.1
+  - apiVersion: v2
     appVersion: 1.41.0
     created: "2026-11-23T16:32:53.338475667Z"
     description: A Helm Chart to run Weaviate with all dependencies
@@ -703,4 +715,4 @@ entries:
     urls:
     - https://weaviate.github.io/weaviate-helm/weaviate-otel-collector-17.9.0.tgz
     version: 17.9.0
-generated: "2026-11-23T16:32:56.333436725Z"
+generated: "2026-12-10T10:56:19.875534513Z"
