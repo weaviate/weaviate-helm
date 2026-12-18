@@ -573,6 +573,8 @@ function check_aws_secret_from_enabled_source() {
   check_setting_has_value "--set namespaces.enabled=true" "name: DISABLE_GRAPHQL" "value: \"true\""
   check_setting_has_value "--set namespaces.enabled=true" "name: REPLICATION_MAXIMUM_FACTOR" "value: \"1\""
   check_setting_has_value "--set namespaces.enabled=true --set namespaces.replicationMaximumFactor=3" "name: REPLICATION_MAXIMUM_FACTOR" "value: \"3\""
+  # A release upgraded with --reuse-values from an older chart has no replicationMaximumFactor key.
+  check_setting_has_value "--set namespaces.enabled=true --set namespaces.replicationMaximumFactor=null" "name: REPLICATION_MAXIMUM_FACTOR" "value: \"1\""
   # namespaces.replicationMaximumFactor has no effect while namespaces are disabled.
   check_no_setting "--set namespaces.replicationMaximumFactor=3" "name: REPLICATION_MAXIMUM_FACTOR"
   check_template_fails "--set namespaces.enabled=true --set namespaces.replicationMaximumFactor=0" "namespaces.replicationMaximumFactor must be an integer of 1 or more"

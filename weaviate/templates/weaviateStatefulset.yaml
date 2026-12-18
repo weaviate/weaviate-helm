@@ -528,7 +528,12 @@ spec:
             {{- end }}
           {{- end }}
           {{- if index .Values "namespaces" "enabled" }}
-          {{- $maxFactor := toString (index .Values "namespaces" "replicationMaximumFactor") }}
+          {{- /* A release upgraded with --reuse-values from an older chart has no replicationMaximumFactor key. */}}
+          {{- $maxFactor := "1" }}
+          {{- $rawMaxFactor := index .Values "namespaces" "replicationMaximumFactor" }}
+          {{- if not (kindIs "invalid" $rawMaxFactor) }}
+          {{- $maxFactor = toString $rawMaxFactor }}
+          {{- end }}
           {{- if not (regexMatch "^[1-9][0-9]*$" $maxFactor) }}
           {{- fail (printf "namespaces.replicationMaximumFactor must be an integer of 1 or more, got %q" $maxFactor) }}
           {{- end }}
